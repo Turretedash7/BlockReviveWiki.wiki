@@ -1,0 +1,3 @@
+Welcome to the BlockRevive wiki!
+
+This wiki will teach you all about the plugin as to what it can do and how you can setup etc...
