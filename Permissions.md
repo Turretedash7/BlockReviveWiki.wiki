@@ -17,4 +17,3 @@
 - **Region-specific permissions**:  
   If a region is configured to require a specific permission, only players with that permission can mine in that region. This overrides WorldGuard restrictions and provides fine-grained access control.
 
-*Last updated: October 7, 2025*
