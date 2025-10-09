@@ -1,5 +1,6 @@
 ## Config 
 
+``
 # BlockRevive Plugin Configuration
 
 # Time in seconds before a block regenerates back to its original state
@@ -188,7 +189,7 @@ messages:
 # Enable debug logging (shows detailed information in console)
 # Set to false to disable all debug messages for cleaner logs
 debug: false
-
+``
 **updated 10/10/2025**
 
 ## Example-region
