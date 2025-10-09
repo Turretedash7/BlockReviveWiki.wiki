@@ -46,8 +46,6 @@ block-regeneration-times:
   # STONE: 10
   # COAL_ORE: 20
 
-## Crop Handling Settings
-
 # ============================================================
 # CROP HANDLING SETTINGS
 # ============================================================
@@ -81,11 +79,7 @@ crop-handling:
     - TORCHFLOWER_CROP
     - PITCHER_CROP
     # Add custom crops here as needed
-```
 
-## Visual & Audio Settings
-
-```yaml
 # Whether to show particles when a block is regenerating
 show-particles: true
 
@@ -124,11 +118,7 @@ particle-effects:
 
 # Whether to play a sound when a block regenerates
 play-sound: true
-```
 
-## Gameplay Settings
-
-```yaml
 # Whether blocks drop items when mined in regeneration regions
 drop-items: true
 
@@ -147,11 +137,7 @@ prevent-block-placement: true
 # Region Visualization Settings
 # How long (in seconds) the region outline particles should last
 visualization-duration: 10
-```
 
-## Hologram Settings
-
-```yaml
 # Hologram Settings
 # Display a hologram above regenerating blocks showing countdown timer
 hologram:
@@ -187,11 +173,7 @@ hologram:
 
   # Whether the text has a shadow
   shadow: true
-```
 
-## Messages & Debug
-
-```yaml
 # Messages
 messages:
   region-created: "&aRegion created successfully! Config file created at regions/{region}.yml"
