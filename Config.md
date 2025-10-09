@@ -45,11 +45,9 @@ block-regeneration-times:
   # Add more blocks as needed
   # STONE: 10
   # COAL_ORE: 20
-```
 
 ## Crop Handling Settings
 
-```yaml
 # ============================================================
 # CROP HANDLING SETTINGS
 # ============================================================
