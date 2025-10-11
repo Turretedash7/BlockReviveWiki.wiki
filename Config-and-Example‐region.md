@@ -3,6 +3,25 @@
 ```yaml
 # BlockRevive Plugin Configuration
 
+# ============================================================
+# DATABASE SETTINGS
+# ============================================================
+# Database support for improved performance and scalability
+# When enabled, all data will be stored in MySQL instead of YAML files
+# This is recommended for servers with many regions or high player counts
+database:
+  # Enable database storage (requires restart to take effect)
+  enabled: false
+
+  # MySQL settings
+  mysql:
+    host: gamessyd21.bisecthosting.com
+    port: 3306
+    database: s282652_BlockRevive
+    username: u282652_MybZvbodN9
+    password: 'hKtoxHXPPz9PSFwVVPZJT5fo'
+
+
 # Time in seconds before a block regenerates back to its original state
 # This is the default time used if no specific time is set for a block type
 regeneration-time: 30
