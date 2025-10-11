@@ -15,7 +15,7 @@ Add this to your `pom.xml`:
     <dependency>
         <groupId>com.blockregen</groupId>
         <artifactId>BlockRevive</artifactId>
-        <version>1.0-SNAPSHOT</version>
+        <version>1.0.0</version>
         <scope>provided</scope>
     </dependency>
 </dependencies>
@@ -27,7 +27,7 @@ Add this to your `build.gradle`:
 
 ```gradle
 dependencies {
-    compileOnly 'com.blockregen:BlockRevive:1.0-SNAPSHOT'
+    compileOnly 'com.blockregen:BlockRevive:1.0.0'
 }
 ```
 
@@ -207,6 +207,65 @@ if (api.deleteGroup("old_group")) {
 
 ---
 
+### Database 🆕
+
+BlockRevive supports MySQL database storage for improved performance and scalability. Use these methods to check database status and adapt your plugin's behavior accordingly.
+
+#### Check if Database is Enabled
+```java
+if (api.isDatabaseEnabled()) {
+    player.sendMessage("§aBlockRevive is using database storage!");
+} else {
+    player.sendMessage("§eBlockRevive is using YAML file storage");
+}
+```
+
+#### Get Database Type
+```java
+String dbType = api.getDatabaseType();
+if (dbType.equals("MySQL")) {
+    getLogger().info("Connected to MySQL database");
+} else if (dbType.equals("None")) {
+    getLogger().info("Database is disabled");
+}
+```
+
+#### Check if Database is Enabled in Config
+```java
+// Useful for detecting connection issues
+if (api.isDatabaseEnabledInConfig() && !api.isDatabaseEnabled()) {
+    getLogger().warning("Database is configured but not connected!");
+    getLogger().warning("Check database credentials and connection");
+} else if (api.isDatabaseEnabled()) {
+    getLogger().info("Database is active: " + api.getDatabaseType());
+}
+```
+
+#### Complete Database Status Check
+```java
+public void checkDatabaseStatus(CommandSender sender) {
+    boolean enabledInConfig = api.isDatabaseEnabledInConfig();
+    boolean connected = api.isDatabaseEnabled();
+    String type = api.getDatabaseType();
+    
+    sender.sendMessage("§e=== Database Status ===");
+    sender.sendMessage("§7Enabled in Config: §f" + enabledInConfig);
+    sender.sendMessage("§7Connected: §f" + connected);
+    sender.sendMessage("§7Type: §f" + type);
+    
+    if (enabledInConfig && !connected) {
+        sender.sendMessage("§c⚠ Database connection failed!");
+        sender.sendMessage("§7Check server logs for details");
+    } else if (connected) {
+        sender.sendMessage("§a✓ Database is operational");
+    } else {
+        sender.sendMessage("§7Using file-based storage");
+    }
+}
+```
+
+---
+
 ### Working with RegenerationRegion Objects
 
 Once you have a `RegenerationRegion` object, you can access various properties:
@@ -260,6 +319,10 @@ if (api.isFaweEnabled()) {
 
 if (api.isNexoEnabled()) {
     getLogger().info("Nexo custom blocks supported!");
+}
+
+if (api.isDatabaseEnabled()) {
+    getLogger().info("MySQL database storage active!");
 }
 ```
 
@@ -453,6 +516,13 @@ public class BlockReviveAddon extends JavaPlugin implements Listener {
         // Register events
         getServer().getPluginManager().registerEvents(this, this);
         
+        // Log database status
+        if (api.isDatabaseEnabled()) {
+            getLogger().info("BlockRevive is using " + api.getDatabaseType() + " database");
+        } else {
+            getLogger().info("BlockRevive is using file-based storage");
+        }
+        
         getLogger().info("Successfully hooked into BlockRevive API v" + api.getAPIVersion());
     }
     
@@ -490,6 +560,19 @@ public class BlockReviveAddon extends JavaPlugin implements Listener {
                 player.sendMessage("§7Requires Permission: §f" + r.requiresPermission());
             } else {
                 player.sendMessage("§cYou are not in a regeneration region");
+            }
+            
+            return true;
+        }
+        
+        if (command.getName().equalsIgnoreCase("blockrevive") && args.length > 0 && args[0].equalsIgnoreCase("database")) {
+            // NEW: Show database status
+            player.sendMessage("§e=== Database Status ===");
+            player.sendMessage("§7Type: §f" + api.getDatabaseType());
+            player.sendMessage("§7Enabled: §f" + api.isDatabaseEnabled());
+            
+            if (api.isDatabaseEnabledInConfig() && !api.isDatabaseEnabled()) {
+                player.sendMessage("§c⚠ Database connection failed!");
             }
             
             return true;
@@ -588,6 +671,18 @@ Bukkit.getScheduler().runTask(plugin, () -> {
 });
 ```
 
+### 6. Check Database Status 🆕
+If your plugin needs to know about storage backend, check database status:
+
+```java
+if (api.isDatabaseEnabled()) {
+    // Database is available - maybe use your own MySQL connection
+    // or adjust caching strategy
+} else {
+    // File-based storage - be aware of potential I/O delays
+}
+```
+
 ---
 
 ## 📚 API Reference
@@ -598,45 +693,64 @@ Bukkit.getScheduler().runTask(plugin, () -> {
 |--------|-------------|-------------|
 | `getInstance()` | `BlockReviveAPI` | Get the API instance (static) |
 | `getPlugin()` | `BlockRevivePlugin` | Get the plugin instance |
+| `getAPIVersion()` | `String` | Get the API version |
+
+#### Region Management
+| Method | Return Type | Description |
+|--------|-------------|-------------|
 | `getRegion(String)` | `Optional<RegenerationRegion>` | Get region by name |
 | `getAllRegions()` | `Collection<RegenerationRegion>` | Get all regions |
 | `getRegionAt(Location)` | `Optional<RegenerationRegion>` | Get region at location |
-| `createRegion(String, Location, Location)` | `boolean` | Create new region |
-| `removeRegion(String)` | `boolean` | Remove region |
+| `createRegion(String, Location, Location)` | `boolean` | Create a new region |
+| `removeRegion(String)` | `boolean` | Remove a region |
 | `isInRegion(Location)` | `boolean` | Check if location is in any region |
-| `scheduleBlockRegeneration(Block, BlockData)` | `void` | Schedule block regeneration |
+
+#### Block Regeneration
+| Method | Return Type | Description |
+|--------|-------------|-------------|
+| `scheduleBlockRegeneration(Block, BlockData)` | `void` | Schedule a block to regenerate |
 | `cancelBlockRegeneration(Location)` | `void` | Cancel block regeneration |
 | `isBlockRegenerating(Location)` | `boolean` | Check if block is regenerating |
-| `getRegenerationTimeRemaining(Location)` | `long` | Get remaining time in milliseconds |
+| `getRegenerationTimeRemaining(Location)` | `long` | Get time until regeneration (ms) |
 | `forceRegenerate(Location)` | `boolean` | Force immediate regeneration |
+
+#### Region Groups
+| Method | Return Type | Description |
+|--------|-------------|-------------|
 | `getGroup(String)` | `Optional<RegionGroup>` | Get group by name |
 | `getAllGroups()` | `Collection<RegionGroup>` | Get all groups |
-| `createGroup(String)` | `boolean` | Create new group |
-| `deleteGroup(String)` | `boolean` | Delete group |
+| `createGroup(String)` | `boolean` | Create a new group |
+| `deleteGroup(String)` | `boolean` | Delete a group |
+
+#### Database 🆕
+| Method | Return Type | Description |
+|--------|-------------|-------------|
+| `isDatabaseEnabled()` | `boolean` | Check if database is enabled and connected |
+| `getDatabaseType()` | `String` | Get database type ("MySQL" or "None") |
+| `isDatabaseEnabledInConfig()` | `boolean` | Check if database is configured (regardless of connection) |
+
+#### Utilities
+| Method | Return Type | Description |
+|--------|-------------|-------------|
 | `reload()` | `void` | Reload configuration |
-| `isFaweEnabled()` | `boolean` | Check if WorldEdit/FAWE available |
-| `isNexoEnabled()` | `boolean` | Check if Nexo available |
-| `getAPIVersion()` | `String` | Get API version |
+| `isFaweEnabled()` | `boolean` | Check if FAWE is available |
+| `isNexoEnabled()` | `boolean` | Check if Nexo is available |
 
 ---
 
-## ❓ Support
+## 🔗 Useful Links
 
-If you encounter issues with the API:
-
-1. **Check your BlockRevive version** - Ensure you're using a compatible version
-2. **Verify dependency** - Make sure BlockRevive loads before your plugin
-3. **Check for errors** - Look at console logs for any API-related errors
-4. **Report issues** - Submit issues on the GitHub repository
+- [BlockRevive Wiki](https://github.com/Turretedash7/BlockReviveWiki/wiki)
+- [Commands & Permissions](https://github.com/Turretedash7/BlockReviveWiki/wiki/Commands-&-Permissions)
+- [Configuration Guide](https://github.com/Turretedash7/BlockReviveWiki/wiki/Configuration)
+- [Database Setup](https://github.com/Turretedash7/BlockReviveWiki/wiki/Database)
 
 ---
 
-## 📝 API Version
+## 💬 Support
 
-**Current API Version:** `1.0.0`  
-**Compatible with BlockRevive:** `1.0+`  
-**Minimum Java Version:** `21`  
-**Minimum Minecraft Version:** `1.21+`
+Need help? Join our [Discord](https://discord.com/invite/q5EYCPDzaW).
 
 ---
 
+**Last Updated:** October 11, 2025 | **API Version:** 1.0.0
