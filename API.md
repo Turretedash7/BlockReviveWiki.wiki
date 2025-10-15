@@ -1,94 +1,74 @@
-# 🔌 BlockRevive API
+# BlockRevive API Documentation
 
-BlockRevive provides a comprehensive API for developers to integrate with the block regeneration system. This allows you to create custom plugins that interact with regeneration regions, control block regeneration, and listen to custom events.
+## Overview
 
----
+BlockRevive provides a comprehensive API for other plugins to interact with its regeneration system. This includes managing regions, controlling block regeneration, and listening to custom events.
 
-## 📦 Adding BlockRevive to Your Project
+## Getting Started
 
-### Maven
+### Adding BlockRevive as a Dependency
 
-Add this to your `pom.xml`:
-
+#### Maven
 ```xml
-<dependencies>
-    <dependency>
-        <groupId>com.blockregen</groupId>
-        <artifactId>BlockRevive</artifactId>
-        <version>1.0.0</version>
-        <scope>provided</scope>
-    </dependency>
-</dependencies>
+<dependency>
+    <groupId>com.blockregen</groupId>
+    <artifactId>BlockRevive</artifactId>
+    <version>1.0.1-SNAPSHOT</version>
+    <scope>provided</scope>
+</dependency>
 ```
 
-### Gradle
-
-Add this to your `build.gradle`:
-
+#### Gradle
 ```gradle
 dependencies {
-    compileOnly 'com.blockregen:BlockRevive:1.0.0'
+    compileOnly 'com.blockregen:BlockRevive:1.0.1-SNAPSHOT'
 }
 ```
 
-### Plugin Dependency
-
-Add BlockRevive as a dependency in your `plugin.yml`:
-
+### Add to plugin.yml
 ```yaml
 depend: [BlockRevive]
 # or for soft dependency:
 softdepend: [BlockRevive]
 ```
 
----
+## Accessing the API
 
-## 🚀 Getting Started
-
-### Accessing the API
+### Getting the API Instance
 
 ```java
 import com.blockrevive.api.BlockReviveAPI;
 
-public class MyPlugin extends JavaPlugin {
-    
-    private BlockReviveAPI blockReviveAPI;
-    
-    @Override
-    public void onEnable() {
-        // Get the API instance
-        blockReviveAPI = BlockReviveAPI.getInstance();
-        
-        if (blockReviveAPI == null) {
-            getLogger().severe("BlockRevive API not available!");
-            getServer().getPluginManager().disablePlugin(this);
-            return;
-        }
-        
-        getLogger().info("Hooked into BlockRevive API v" + blockReviveAPI.getAPIVersion());
-    }
+// Method 1: Static getInstance (recommended)
+BlockReviveAPI api = BlockReviveAPI.getInstance();
+if (api != null) {
+    // API is available
+}
+
+// Method 2: Through plugin instance
+BlockRevivePlugin plugin = (BlockRevivePlugin) Bukkit.getPluginManager().getPlugin("BlockRevive");
+if (plugin != null && plugin.isEnabled()) {
+    BlockReviveAPI api = plugin.getAPI();
 }
 ```
 
----
+## API Features
 
-## 📖 API Methods
-
-### Region Management
+### 1. Region Management
 
 #### Get a Region by Name
 ```java
 Optional<RegenerationRegion> region = api.getRegion("mining_area");
-if (region.isPresent()) {
-    player.sendMessage("Found region: " + region.get().getName());
-}
+region.ifPresent(r -> {
+    System.out.println("Region has " + r.getBlockCount() + " blocks");
+});
 ```
 
 #### Get All Regions
 ```java
 Collection<RegenerationRegion> regions = api.getAllRegions();
 for (RegenerationRegion region : regions) {
-    getLogger().info("Region: " + region.getName());
+    System.out.println("Region: " + region.getName());
 }
 ```
 
@@ -97,7 +77,7 @@ for (RegenerationRegion region : regions) {
 Location location = player.getLocation();
 Optional<RegenerationRegion> region = api.getRegionAt(location);
 if (region.isPresent()) {
-    player.sendMessage("You are in: " + region.get().getName());
+    player.sendMessage("You are in region: " + region.get().getName());
 }
 ```
 
@@ -106,42 +86,41 @@ if (region.isPresent()) {
 Location pos1 = new Location(world, 100, 64, 100);
 Location pos2 = new Location(world, 150, 80, 150);
 
-if (api.createRegion("my_custom_region", pos1, pos2)) {
-    player.sendMessage("Region created successfully!");
+boolean success = api.createRegion("my_region", pos1, pos2);
+if (success) {
+    System.out.println("Region created successfully!");
 }
 ```
 
-#### Remove a Region
+#### Delete a Region
 ```java
-if (api.removeRegion("old_region")) {
-    player.sendMessage("Region removed!");
+boolean deleted = api.removeRegion("my_region");
+if (deleted) {
+    System.out.println("Region removed!");
 }
 ```
 
-#### Check if Location is in Any Region
+#### Check if Location is in a Region
 ```java
 if (api.isInRegion(block.getLocation())) {
     player.sendMessage("This block is in a regeneration region!");
 }
 ```
 
----
-
-### Block Regeneration Control
+### 2. Block Regeneration Control
 
 #### Schedule Block Regeneration
 ```java
 Block block = location.getBlock();
 BlockData originalData = block.getBlockData();
 
-// Save the original data, turn block to bedrock, and schedule regeneration
+// This will turn the block to bedrock and schedule regeneration
 api.scheduleBlockRegeneration(block, originalData);
 ```
 
 #### Cancel Block Regeneration
 ```java
 api.cancelBlockRegeneration(location);
-player.sendMessage("Regeneration cancelled!");
 ```
 
 #### Check if Block is Regenerating
@@ -157,190 +136,212 @@ long remainingMillis = api.getRegenerationTimeRemaining(location);
 if (remainingMillis > 0) {
     long seconds = remainingMillis / 1000;
     player.sendMessage("Block will regenerate in " + seconds + " seconds");
-} else {
-    player.sendMessage("Block is not regenerating");
 }
 ```
 
 #### Force Regenerate Immediately
 ```java
-if (api.forceRegenerate(location)) {
+boolean regenerated = api.forceRegenerate(location);
+if (regenerated) {
     player.sendMessage("Block regenerated immediately!");
-} else {
-    player.sendMessage("Block was not regenerating");
 }
 ```
 
----
-
-### Region Groups
+### 3. Region Groups
 
 #### Get a Group
 ```java
 Optional<RegionGroup> group = api.getGroup("mining_zones");
-if (group.isPresent()) {
-    player.sendMessage("Group has " + group.get().getRegionCount() + " regions");
-}
+group.ifPresent(g -> {
+    System.out.println("Group has " + g.getRegionCount() + " regions");
+});
 ```
 
 #### Get All Groups
 ```java
 Collection<RegionGroup> groups = api.getAllGroups();
-for (RegionGroup group : groups) {
-    getLogger().info("Group: " + group.getName());
-}
 ```
 
-#### Create a New Group
+#### Create a Group
 ```java
-if (api.createGroup("new_group")) {
-    player.sendMessage("Group created!");
-}
+boolean created = api.createGroup("new_group");
 ```
 
 #### Delete a Group
 ```java
-if (api.deleteGroup("old_group")) {
-    player.sendMessage("Group deleted!");
-}
+boolean deleted = api.deleteGroup("old_group");
 ```
 
----
+### 4. Region Information
 
-### Database 🆕
-
-BlockRevive supports MySQL database storage for improved performance and scalability. Use these methods to check database status and adapt your plugin's behavior accordingly.
-
-#### Check if Database is Enabled
-```java
-if (api.isDatabaseEnabled()) {
-    player.sendMessage("§aBlockRevive is using database storage!");
-} else {
-    player.sendMessage("§eBlockRevive is using YAML file storage");
-}
-```
-
-#### Get Database Type
-```java
-String dbType = api.getDatabaseType();
-if (dbType.equals("MySQL")) {
-    getLogger().info("Connected to MySQL database");
-} else if (dbType.equals("None")) {
-    getLogger().info("Database is disabled");
-}
-```
-
-#### Check if Database is Enabled in Config
-```java
-// Useful for detecting connection issues
-if (api.isDatabaseEnabledInConfig() && !api.isDatabaseEnabled()) {
-    getLogger().warning("Database is configured but not connected!");
-    getLogger().warning("Check database credentials and connection");
-} else if (api.isDatabaseEnabled()) {
-    getLogger().info("Database is active: " + api.getDatabaseType());
-}
-```
-
-#### Complete Database Status Check
-```java
-public void checkDatabaseStatus(CommandSender sender) {
-    boolean enabledInConfig = api.isDatabaseEnabledInConfig();
-    boolean connected = api.isDatabaseEnabled();
-    String type = api.getDatabaseType();
-    
-    sender.sendMessage("§e=== Database Status ===");
-    sender.sendMessage("§7Enabled in Config: §f" + enabledInConfig);
-    sender.sendMessage("§7Connected: §f" + connected);
-    sender.sendMessage("§7Type: §f" + type);
-    
-    if (enabledInConfig && !connected) {
-        sender.sendMessage("§c⚠ Database connection failed!");
-        sender.sendMessage("§7Check server logs for details");
-    } else if (connected) {
-        sender.sendMessage("§a✓ Database is operational");
-    } else {
-        sender.sendMessage("§7Using file-based storage");
-    }
-}
-```
-
----
-
-### Working with RegenerationRegion Objects
-
-Once you have a `RegenerationRegion` object, you can access various properties:
-
+#### Working with RegenerationRegion Objects
 ```java
 RegenerationRegion region = api.getRegion("mining_area").orElse(null);
 if (region != null) {
-    // Basic info
+    // Get region info
     String name = region.getName();
     UUID worldUuid = region.getWorldUuid();
     int blockCount = region.getBlockCount();
+    boolean paused = region.isPaused();
     
     // Check if location is in region
     boolean contains = region.contains(someLocation);
     
-    // Pause/unpause regeneration
-    region.setPaused(true);   // Stop all regeneration in this region
-    region.setPaused(false);  // Resume regeneration
-    boolean isPaused = region.isPaused();
-    
-    // Permission requirements
-    boolean requiresPermission = region.requiresPermission();
-    region.setRequiresPermission(true);  // Require permission to mine
-    
-    // Block type information
+    // Get block type counts
     Map<String, Integer> blockCounts = region.getBlockTypeCounts();
+    
+    // Get Nexo blocks if any
     Set<String> nexoBlocks = region.getNexoBlockIds();
     int nexoBlockCount = region.getNexoBlockCount();
     
-    // Hologram settings
-    Location holoLoc = region.getHologramLocation();
-    String title = region.getHologramTitle();
+    // Pause/unpause region
+    region.setPaused(true);  // Stop regeneration
+    region.setPaused(false); // Resume regeneration
 }
 ```
 
----
-
-### Utility Methods
+### 5. Utility Methods
 
 #### Reload Configuration
 ```java
 api.reload();
-getLogger().info("BlockRevive configuration reloaded!");
 ```
 
 #### Check Feature Availability
 ```java
 if (api.isFaweEnabled()) {
-    getLogger().info("WorldEdit/FAWE schematics available!");
+    System.out.println("WorldEdit/FAWE schematics are available!");
 }
 
 if (api.isNexoEnabled()) {
-    getLogger().info("Nexo custom blocks supported!");
-}
-
-if (api.isDatabaseEnabled()) {
-    getLogger().info("MySQL database storage active!");
+    System.out.println("Nexo custom blocks are supported!");
 }
 ```
 
 #### Get API Version
 ```java
 String version = api.getAPIVersion();
-getLogger().info("BlockRevive API version: " + version);
+System.out.println("BlockRevive API version: " + version);
 ```
 
----
+### 6. PlaceholderAPI & Statistics
 
-## 🎯 Custom Events
+#### Check if PlaceholderAPI is Available
+```java
+if (api.isPlaceholderAPIEnabled()) {
+    System.out.println("PlaceholderAPI integration is active!");
+}
+```
 
-BlockRevive fires custom events that you can listen to in your plugin.
+#### Get Player Mining Statistics
+```java
+import java.util.UUID;
 
-### BlockRegenerationEvent
+UUID playerUuid = player.getUniqueId();
 
-Called when a block is about to regenerate. **Cancellable.**
+// Get blocks mined by a specific player
+int blocksMined = api.getPlayerBlocksMined(playerUuid);
+player.sendMessage("You've mined " + blocksMined + " blocks!");
+
+// Get total blocks mined by all players
+int totalMined = api.getTotalBlocksMined();
+System.out.println("Total blocks mined on server: " + totalMined);
+```
+
+#### Increment Player Statistics
+```java
+// Manually increment a player's mining count
+// (This is automatically done by BlockRevive, but you can use it for custom tracking)
+api.incrementPlayerBlocksMined(playerUuid);
+```
+
+#### Reset Statistics
+```java
+// Reset stats for a specific player
+api.resetPlayerStats(playerUuid);
+player.sendMessage("Your mining statistics have been reset!");
+
+// Reset all player statistics
+api.resetAllStats();
+System.out.println("All player statistics have been reset!");
+```
+
+#### Save Statistics
+```java
+// Force save player statistics to file
+// (Statistics are auto-saved periodically, but you can force a save)
+api.savePlayerStats();
+```
+
+#### Example: Rewards Based on Mining Count
+```java
+public void checkMiningRewards(Player player) {
+    int blocksMined = api.getPlayerBlocksMined(player.getUniqueId());
+    
+    if (blocksMined >= 1000 && !player.hasPermission("mine.reward.1000")) {
+        player.sendMessage("§6Congratulations! You've mined 1,000 blocks!");
+        player.getInventory().addItem(new ItemStack(Material.DIAMOND, 10));
+        // Give permission so they don't get reward again
+        // (Use your permission plugin's API)
+    }
+    
+    if (blocksMined >= 10000) {
+        player.sendMessage("§6§lMining Master! 10,000 blocks mined!");
+    }
+}
+```
+
+#### Example: Leaderboard System
+```java
+import org.bukkit.Bukkit;
+import java.util.*;
+import java.util.stream.Collectors;
+
+public class MiningLeaderboard {
+    
+    private final BlockReviveAPI api;
+    
+    public MiningLeaderboard(BlockReviveAPI api) {
+        this.api = api;
+    }
+    
+    public void displayLeaderboard(Player viewer) {
+        // Collect all player stats
+        Map<UUID, Integer> playerStats = new HashMap<>();
+        
+        for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
+            UUID uuid = onlinePlayer.getUniqueId();
+            int mined = api.getPlayerBlocksMined(uuid);
+            if (mined > 0) {
+                playerStats.put(uuid, mined);
+            }
+        }
+        
+        // Sort by blocks mined (descending)
+        List<Map.Entry<UUID, Integer>> sortedStats = playerStats.entrySet().stream()
+            .sorted(Map.Entry.<UUID, Integer>comparingByValue().reversed())
+            .limit(10)
+            .collect(Collectors.toList());
+        
+        // Display leaderboard
+        viewer.sendMessage("§6§l=== TOP MINERS ===");
+        int rank = 1;
+        for (Map.Entry<UUID, Integer> entry : sortedStats) {
+            Player player = Bukkit.getPlayer(entry.getKey());
+            String name = player != null ? player.getName() : "Unknown";
+            viewer.sendMessage("§e#" + rank + " §f" + name + " §7- §a" + entry.getValue() + " blocks");
+            rank++;
+        }
+    }
+}
+```
+
+## Custom Events
+
+BlockRevive fires several custom events that you can listen to:
+
+### 1. BlockRegenerationEvent
+Called when a block is about to regenerate.
 
 ```java
 import com.blockrevive.api.events.BlockRegenerationEvent;
@@ -355,27 +356,19 @@ public class MyListener implements Listener {
         BlockData originalData = event.getOriginalBlockData();
         RegenerationRegion region = event.getRegion();
         
-        // Cancel regeneration
+        // Cancel the regeneration if needed
         if (someCondition) {
             event.setCancelled(true);
         }
         
-        // Add effects when block regenerates
+        // Do something when block regenerates
         block.getWorld().strikeLightningEffect(block.getLocation());
-        
-        // Send message to nearby players
-        for (Player nearby : block.getLocation().getNearbyPlayers(10)) {
-            nearby.sendMessage("A block regenerated nearby!");
-        }
     }
 }
 ```
 
----
-
-### RegionBlockBreakEvent
-
-Called when a player breaks a block in a regeneration region (before regeneration is scheduled). **Cancellable.**
+### 2. RegionBlockBreakEvent
+Called when a player breaks a block in a regeneration region (before regeneration is scheduled).
 
 ```java
 import com.blockrevive.api.events.RegionBlockBreakEvent;
@@ -390,25 +383,15 @@ public void onRegionBlockBreak(RegionBlockBreakEvent event) {
     if (!player.hasPermission("custom.permission")) {
         event.setCancelled(true);
         player.sendMessage("You don't have permission to mine here!");
-        return;
     }
     
-    // Give bonus rewards in specific regions
-    if (region.getName().equalsIgnoreCase("bonus_mine")) {
-        player.getInventory().addItem(new ItemStack(Material.DIAMOND, 5));
-        player.sendMessage("§6Bonus diamonds awarded!");
-    }
-    
-    // Track statistics
-    incrementPlayerMiningStats(player, region.getName());
+    // Give custom rewards
+    player.getInventory().addItem(new ItemStack(Material.DIAMOND));
 }
 ```
 
----
-
-### RegionCreateEvent
-
-Called when a new regeneration region is created. **Cancellable.**
+### 3. RegionCreateEvent
+Called when a new region is created.
 
 ```java
 import com.blockrevive.api.events.RegionCreateEvent;
@@ -416,37 +399,23 @@ import com.blockrevive.api.events.RegionCreateEvent;
 @EventHandler
 public void onRegionCreate(RegionCreateEvent event) {
     RegenerationRegion region = event.getRegion();
-    Player creator = event.getCreator();  // May be null if created via API/console
+    Player creator = event.getCreator(); // May be null if created via API/console
     
-    // Prevent regions that are too large
-    if (region.getBlockCount() > 100000) {
+    // Cancel region creation
+    if (region.getBlockCount() > 10000) {
         event.setCancelled(true);
         if (creator != null) {
-            creator.sendMessage("§cRegion is too large! Maximum 100,000 blocks.");
-        }
-        return;
-    }
-    
-    // Log to database or file
-    getLogger().info("New region created: " + region.getName() + 
-                    " with " + region.getBlockCount() + " blocks");
-    
-    // Announce to staff
-    if (creator != null) {
-        for (Player staff : Bukkit.getOnlinePlayers()) {
-            if (staff.hasPermission("blockrevive.notify")) {
-                staff.sendMessage("§e" + creator.getName() + " created region: " + region.getName());
-            }
+            creator.sendMessage("Region is too large!");
         }
     }
+    
+    // Log to database or do custom setup
+    System.out.println("New region created: " + region.getName());
 }
 ```
 
----
-
-### RegionDeleteEvent
-
-Called when a regeneration region is deleted. **Cancellable.**
+### 4. RegionDeleteEvent
+Called when a region is deleted.
 
 ```java
 import com.blockrevive.api.events.RegionDeleteEvent;
@@ -454,29 +423,22 @@ import com.blockrevive.api.events.RegionDeleteEvent;
 @EventHandler
 public void onRegionDelete(RegionDeleteEvent event) {
     RegenerationRegion region = event.getRegion();
-    Player deleter = event.getDeleter();  // May be null if deleted via API/console
+    Player deleter = event.getDeleter(); // May be null
     
-    // Prevent deletion of protected regions
-    if (region.getName().equals("spawn_mining")) {
+    // Prevent deletion
+    if (region.getName().equals("spawn_area")) {
         event.setCancelled(true);
-        if (deleter != null) {
-            deleter.sendMessage("§cThis region is protected and cannot be deleted!");
-        }
         return;
     }
     
     // Cleanup custom data
     cleanupDatabase(region.getName());
-    
-    getLogger().info("Region deleted: " + region.getName());
 }
 ```
 
----
+## Complete Example Plugin
 
-## 💡 Complete Example Plugin
-
-Here's a complete example showing various API features:
+Here's a complete example showing various API usages:
 
 ```java
 package com.example.blockreviveaddon;
@@ -485,18 +447,12 @@ import com.blockrevive.api.BlockReviveAPI;
 import com.blockrevive.api.events.BlockRegenerationEvent;
 import com.blockrevive.api.events.RegionBlockBreakEvent;
 import com.blockrevive.model.RegenerationRegion;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.command.Command;
-import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
-
-import java.util.Optional;
 
 public class BlockReviveAddon extends JavaPlugin implements Listener {
     
@@ -516,69 +472,7 @@ public class BlockReviveAddon extends JavaPlugin implements Listener {
         // Register events
         getServer().getPluginManager().registerEvents(this, this);
         
-        // Log database status
-        if (api.isDatabaseEnabled()) {
-            getLogger().info("BlockRevive is using " + api.getDatabaseType() + " database");
-        } else {
-            getLogger().info("BlockRevive is using file-based storage");
-        }
-        
         getLogger().info("Successfully hooked into BlockRevive API v" + api.getAPIVersion());
-    }
-    
-    @Override
-    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (!(sender instanceof Player)) {
-            sender.sendMessage("Players only!");
-            return true;
-        }
-        
-        Player player = (Player) sender;
-        
-        if (command.getName().equalsIgnoreCase("regeninfo")) {
-            Location loc = player.getTargetBlock(null, 5).getLocation();
-            
-            if (api.isBlockRegenerating(loc)) {
-                long timeLeft = api.getRegenerationTimeRemaining(loc);
-                player.sendMessage("§aBlock will regenerate in " + (timeLeft / 1000) + " seconds");
-            } else {
-                player.sendMessage("§cThis block is not regenerating");
-            }
-            
-            return true;
-        }
-        
-        if (command.getName().equalsIgnoreCase("regioninfo")) {
-            Optional<RegenerationRegion> region = api.getRegionAt(player.getLocation());
-            
-            if (region.isPresent()) {
-                RegenerationRegion r = region.get();
-                player.sendMessage("§e=== Region Info ===");
-                player.sendMessage("§7Name: §f" + r.getName());
-                player.sendMessage("§7Blocks: §f" + r.getBlockCount());
-                player.sendMessage("§7Paused: §f" + r.isPaused());
-                player.sendMessage("§7Requires Permission: §f" + r.requiresPermission());
-            } else {
-                player.sendMessage("§cYou are not in a regeneration region");
-            }
-            
-            return true;
-        }
-        
-        if (command.getName().equalsIgnoreCase("blockrevive") && args.length > 0 && args[0].equalsIgnoreCase("database")) {
-            // NEW: Show database status
-            player.sendMessage("§e=== Database Status ===");
-            player.sendMessage("§7Type: §f" + api.getDatabaseType());
-            player.sendMessage("§7Enabled: §f" + api.isDatabaseEnabled());
-            
-            if (api.isDatabaseEnabledInConfig() && !api.isDatabaseEnabled()) {
-                player.sendMessage("§c⚠ Database connection failed!");
-            }
-            
-            return true;
-        }
-        
-        return false;
     }
     
     @EventHandler
@@ -586,171 +480,72 @@ public class BlockReviveAddon extends JavaPlugin implements Listener {
         Player player = event.getPlayer();
         RegenerationRegion region = event.getRegion();
         
-        // Give bonus rewards in VIP mine
-        if (region.getName().equalsIgnoreCase("vip_mine")) {
-            if (player.hasPermission("mine.vip")) {
-                // 10% chance for bonus diamonds
-                if (Math.random() < 0.1) {
-                    player.getInventory().addItem(new ItemStack(Material.DIAMOND, 3));
-                    player.sendMessage("§b§l✦ §6Bonus diamonds from VIP mine!");
-                }
-            }
+        // Give bonus rewards in specific regions
+        if (region.getName().equalsIgnoreCase("bonus_mine")) {
+            player.sendMessage("§6Bonus rewards activated!");
+            // Add custom rewards logic here
         }
-        
-        // Track mining statistics
-        player.sendActionBar("§7Mined in region: §e" + region.getName());
     }
     
     @EventHandler
     public void onBlockRegenerate(BlockRegenerationEvent event) {
-        // Add particle effects when blocks regenerate
+        // Add special effects when blocks regenerate
         Location loc = event.getBlock().getLocation();
-        loc.getWorld().spawnParticle(org.bukkit.Particle.VILLAGER_HAPPY, 
-                                     loc.add(0.5, 0.5, 0.5), 20, 0.3, 0.3, 0.3, 0);
+        loc.getWorld().createExplosion(loc, 0, false, false);
         
-        // Play sound to nearby players
-        for (Player nearby : loc.getNearbyPlayers(15)) {
-            nearby.playSound(loc, org.bukkit.Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.5f, 1.2f);
+        // Cancel regeneration for specific block types
+        if (event.getOriginalBlockData().getMaterial() == Material.DIAMOND_ORE) {
+            event.setCancelled(true);
+        }
+    }
+    
+    // Command to check regeneration status
+    public void checkRegenerationStatus(Player player, Location location) {
+        if (api.isBlockRegenerating(location)) {
+            long timeRemaining = api.getRegenerationTimeRemaining(location);
+            long seconds = timeRemaining / 1000;
+            player.sendMessage("§aBlock will regenerate in " + seconds + " seconds");
+        } else {
+            player.sendMessage("§cThis block is not regenerating");
+        }
+    }
+    
+    // Create a custom region programmatically
+    public void createCustomRegion(Player player) {
+        Location pos1 = player.getLocation().clone().add(-10, -5, -10);
+        Location pos2 = player.getLocation().clone().add(10, 5, 10);
+        
+        boolean success = api.createRegion("custom_region_" + System.currentTimeMillis(), pos1, pos2);
+        
+        if (success) {
+            player.sendMessage("§aRegion created successfully!");
+        } else {
+            player.sendMessage("§cFailed to create region!");
         }
     }
 }
 ```
 
----
+## Best Practices
 
-## ⚙️ Best Practices
+1. **Always check if API is available**: The API instance may be null if BlockRevive is not loaded.
 
-### 1. Always Check for Null
-The API instance may be null if BlockRevive is not loaded or disabled.
+2. **Use Optional patterns**: Many methods return `Optional<>` to handle cases where entities don't exist.
 
-```java
-BlockReviveAPI api = BlockReviveAPI.getInstance();
-if (api == null) {
-    // Handle gracefully
-    return;
-}
-```
+3. **Listen to events**: Use BlockRevive's custom events instead of checking manually when possible.
 
-### 2. Use Optional Patterns
-Many methods return `Optional<>` to handle cases where entities don't exist.
+4. **Respect cancellations**: If you cancel an event, be aware of the implications on the regeneration system.
 
-```java
-api.getRegion("mining").ifPresent(region -> {
-    // Do something with region
-});
-```
+5. **Handle null values**: Some event properties (like `creator` or `deleter`) may be null.
 
-### 3. Listen to Events
-Use BlockRevive's custom events instead of checking manually when possible.
+## Support & Issues
 
-```java
-@EventHandler
-public void onBlockRegenerate(BlockRegenerationEvent event) {
-    // React to regeneration
-}
-```
+If you encounter any issues with the API:
+- Check that you're using the correct version
+- Ensure BlockRevive is loaded before your plugin
+- Report issues on the GitHub repository
 
-### 4. Respect Cancellations
-If you cancel an event, be aware of the implications on the regeneration system.
+## API Version
+Current API Version: **1.0.0**  
+Compatible with BlockRevive: **1.0.1+**
 
-```java
-@EventHandler
-public void onRegionBlockBreak(RegionBlockBreakEvent event) {
-    if (shouldPreventMining(event.getPlayer())) {
-        event.setCancelled(true);  // Block won't turn to bedrock or regenerate
-    }
-}
-```
-
-### 5. Handle Async Carefully
-The API is designed for synchronous use on the main server thread. If you need to use it from async tasks, schedule sync tasks:
-
-```java
-Bukkit.getScheduler().runTask(plugin, () -> {
-    api.forceRegenerate(location);
-});
-```
-
-### 6. Check Database Status 🆕
-If your plugin needs to know about storage backend, check database status:
-
-```java
-if (api.isDatabaseEnabled()) {
-    // Database is available - maybe use your own MySQL connection
-    // or adjust caching strategy
-} else {
-    // File-based storage - be aware of potential I/O delays
-}
-```
-
----
-
-## 📚 API Reference
-
-### BlockReviveAPI Methods
-
-| Method | Return Type | Description |
-|--------|-------------|-------------|
-| `getInstance()` | `BlockReviveAPI` | Get the API instance (static) |
-| `getPlugin()` | `BlockRevivePlugin` | Get the plugin instance |
-| `getAPIVersion()` | `String` | Get the API version |
-
-#### Region Management
-| Method | Return Type | Description |
-|--------|-------------|-------------|
-| `getRegion(String)` | `Optional<RegenerationRegion>` | Get region by name |
-| `getAllRegions()` | `Collection<RegenerationRegion>` | Get all regions |
-| `getRegionAt(Location)` | `Optional<RegenerationRegion>` | Get region at location |
-| `createRegion(String, Location, Location)` | `boolean` | Create a new region |
-| `removeRegion(String)` | `boolean` | Remove a region |
-| `isInRegion(Location)` | `boolean` | Check if location is in any region |
-
-#### Block Regeneration
-| Method | Return Type | Description |
-|--------|-------------|-------------|
-| `scheduleBlockRegeneration(Block, BlockData)` | `void` | Schedule a block to regenerate |
-| `cancelBlockRegeneration(Location)` | `void` | Cancel block regeneration |
-| `isBlockRegenerating(Location)` | `boolean` | Check if block is regenerating |
-| `getRegenerationTimeRemaining(Location)` | `long` | Get time until regeneration (ms) |
-| `forceRegenerate(Location)` | `boolean` | Force immediate regeneration |
-
-#### Region Groups
-| Method | Return Type | Description |
-|--------|-------------|-------------|
-| `getGroup(String)` | `Optional<RegionGroup>` | Get group by name |
-| `getAllGroups()` | `Collection<RegionGroup>` | Get all groups |
-| `createGroup(String)` | `boolean` | Create a new group |
-| `deleteGroup(String)` | `boolean` | Delete a group |
-
-#### Database 🆕
-| Method | Return Type | Description |
-|--------|-------------|-------------|
-| `isDatabaseEnabled()` | `boolean` | Check if database is enabled and connected |
-| `getDatabaseType()` | `String` | Get database type ("MySQL" or "None") |
-| `isDatabaseEnabledInConfig()` | `boolean` | Check if database is configured (regardless of connection) |
-
-#### Utilities
-| Method | Return Type | Description |
-|--------|-------------|-------------|
-| `reload()` | `void` | Reload configuration |
-| `isFaweEnabled()` | `boolean` | Check if FAWE is available |
-| `isNexoEnabled()` | `boolean` | Check if Nexo is available |
-
----
-
-## 🔗 Useful Links
-
-- [BlockRevive Wiki](https://github.com/Turretedash7/BlockReviveWiki/wiki)
-- [Commands & Permissions](https://github.com/Turretedash7/BlockReviveWiki/wiki/Commands-&-Permissions)
-- [Configuration Guide](https://github.com/Turretedash7/BlockReviveWiki/wiki/Configuration)
-- [Database Setup](https://github.com/Turretedash7/BlockReviveWiki/wiki/Database)
-
----
-
-## 💬 Support
-
-Need help? Join our [Discord](https://discord.com/invite/q5EYCPDzaW).
-
----
-
-**Last Updated:** October 11, 2025 | **API Version:** 1.0.0
