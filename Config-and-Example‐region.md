@@ -4,6 +4,15 @@
 # BlockRevive Plugin Configuration
 
 # ============================================================
+# LANGUAGE SETTINGS
+# ============================================================
+# Choose the language for plugin messages
+# Available languages: en (English), es (Spanish), fr (French), de (German)
+# Language files are located in plugins/BlockRevive/lang/
+# To create a custom language, copy lang_en.yml and translate it
+language: en
+
+# ============================================================
 # DATABASE SETTINGS
 # ============================================================
 # Database support for improved performance and scalability
@@ -192,17 +201,6 @@ hologram:
 
   # Whether the text has a shadow
   shadow: true
-
-# Messages
-messages:
-  region-created: "&aRegion created successfully! Config file created at regions/{region}.yml"
-  region-removed: "&aRegion removed successfully!"
-  region-not-found: "&cRegion not found!"
-  no-permission: "&cYou don't have permission to do that!"
-  position-set: "&aPosition {position} set at {location}"
-  block-regenerating: "&7This block will regenerate in {time} seconds..."
-  cannot-place: "&cYou cannot place blocks in regeneration region '{region}'!"
-  cannot-break-regenerating: "&cYou cannot break this crop while it's regenerating!"
 
 # Enable debug logging (shows detailed information in console)
 # Set to false to disable all debug messages for cleaner logs
