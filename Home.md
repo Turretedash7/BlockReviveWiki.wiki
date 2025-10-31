@@ -316,7 +316,7 @@ api.createRegion("custom", pos1, pos2);
 ### Q: Can I disable the rewards system?
 **A:** Yes, simply don't give players access to `/blockrevive rewards` or remove the rewards.yml file.
 
-[More Questions? Check Full FAQ](FAQ)
+[More Questions? Check Full FAQ](FAQ) Coming soon
 
 ---
 
@@ -344,7 +344,7 @@ api.createRegion("custom", pos1, pos2);
 
 ### Support
 - [Wiki Home](https://github.com/Turretedash7/BlockReviveWiki/wiki)
-- [Discord] (https://discord.com/invite/q5EYCPDzaW)
+- [Discord](https://discord.com/invite/q5EYCPDzaW)
 
 ---
 
