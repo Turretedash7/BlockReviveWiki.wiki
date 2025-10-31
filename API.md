@@ -907,14 +907,6 @@ Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
 
 ---
 
-## Support
-
-For API support:
-- [Wiki Home](https://github.com/Turretedash7/BlockReviveWiki/wiki) - Full documentation
-- [Examples](https://github.com/Turretedash7/BlockRevive/tree/main/examples) - More code examples
-
----
-
 ## License
 
 BlockRevive API is provided under the same license as the main plugin. Check the [LICENSE](https://github.com/Turretedash7/BlockRevive/blob/main/LICENSE) file for details.
