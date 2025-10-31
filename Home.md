@@ -340,7 +340,10 @@ api.createRegion("custom", pos1, pos2);
 - [API](https://github.com/Turretedash7/BlockReviveWiki/wiki/API)
 
 ### Resources
-- [Download Latest Release](https://github.com/Turretedash7/BlockRevive/releases)
+- [Modrinth](https://modrinth.com/plugin/blockrevive)
+- [Spigot](https://www.spigotmc.org/resources/blockrevive.129391/)
+- [Polymart](https://polymart.org/product/8566/blockrevive)
+- [BuiltByBit](https://builtbybit.com/resources/blockrevive.79346/)
 
 ### Support
 - [Wiki Home](https://github.com/Turretedash7/BlockReviveWiki/wiki)
