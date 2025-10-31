@@ -2,14 +2,10 @@
 
 <div align="center">
 
-![BlockRevive Logo](https://via.placeholder.com/800x200/4CAF50/FFFFFF?text=BlockRevive)
-<!-- Replace the above with your actual logo URL when you have one -->
-
 **A powerful block regeneration plugin with mining rewards for Minecraft servers**
 
 [![Version](https://img.shields.io/badge/version-1.0.6-blue.svg)](https://github.com/Turretedash7/BlockRevive/releases)
 [![Minecraft](https://img.shields.io/badge/minecraft-1.21+-green.svg)](https://www.spigotmc.org/)
-[![License](https://img.shields.io/badge/license-MIT-orange.svg)](https://github.com/Turretedash7/BlockRevive/blob/main/LICENSE)
 
 </div>
 
@@ -158,8 +154,6 @@ A complete progression system that rewards players for mining blocks!
 - Added 11 new reward system methods for developers
 - Enhanced player progress tracking
 - Reward tier management
-
-[View Full Changelog](https://github.com/Turretedash7/BlockRevive/blob/main/CHANGELOG_v1.0.6.md)
 
 ---
 
@@ -331,35 +325,9 @@ api.createRegion("custom", pos1, pos2);
 ### Need Help?
 
 - 📖 **[Read the Wiki](https://github.com/Turretedash7/BlockReviveWiki/wiki)** - Comprehensive documentation
-- 🐛 **[Report a Bug](https://github.com/Turretedash7/BlockRevive/issues)** - GitHub Issues
-- 💡 **[Request a Feature](https://github.com/Turretedash7/BlockRevive/issues)** - GitHub Issues
-- 💬 **[Discord Server](#)** - Community support (if available)
-
-### Contributing
-
-BlockRevive is open source! Contributions are welcome:
-- Report bugs and issues
-- Suggest new features
-- Submit pull requests
-- Improve documentation
-- Create translations
-
-[Contributing Guidelines](https://github.com/Turretedash7/BlockRevive/blob/main/CONTRIBUTING.md)
-
----
-
-## 📊 Statistics
-
-<div align="center">
-
-![Downloads](https://img.shields.io/badge/downloads-10K+-brightgreen)
-![Servers](https://img.shields.io/badge/servers-500+-blue)
-![Rating](https://img.shields.io/badge/rating-5%2F5-yellow)
-
-**Used by 500+ servers worldwide!**
-
-</div>
-
+- 🐛 **[Report a Bug](https://discord.com/invite/q5EYCPDzaW)** - Report on Discord
+- 💡 **[Request a Feature](https://discord.com/invite/q5EYCPDzaW)** - Request on Discord
+- 💬 **[Discord Server](#)** - For support ([if available](https://discord.com/invite/q5EYCPDzaW))
 ---
 
 ## 📝 Quick Links
@@ -376,12 +344,7 @@ BlockRevive is open source! Contributions are welcome:
 
 ### Support
 - [Wiki Home](https://github.com/Turretedash7/BlockReviveWiki/wiki)
-
----
-
-## 📜 License
-
-BlockRevive is licensed under the MIT License. See [LICENSE](https://github.com/Turretedash7/BlockRevive/blob/main/LICENSE) for details.
+- [Discord] (https://discord.com/invite/q5EYCPDzaW)
 
 ---
 
