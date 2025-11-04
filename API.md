@@ -10,6 +10,7 @@ BlockRevive provides a comprehensive API for developers to integrate with the pl
 - [API Instance](#api-instance)
 - [Region Management](#region-management)
 - [Block Regeneration](#block-regeneration)
+- [Randomized Block Regeneration](#randomized-block-regeneration)
 - [Region Groups](#region-groups)
 - [Player Statistics](#player-statistics)
 - [Rewards System](#rewards-system)
@@ -90,7 +91,7 @@ if (api != null) {
 
 ```java
 String version = api.getAPIVersion();
-// Returns: "1.1.0"
+// Returns: "1.2.0"
 ```
 
 ---
@@ -214,6 +215,140 @@ if (timeRemaining > 0) {
 boolean regenerated = api.forceRegenerate(block.getLocation());
 if (regenerated) {
     // Block was regenerated immediately
+}
+```
+
+---
+
+## Randomized Block Regeneration
+
+Randomized block regeneration allows blocks in a region to regenerate as **different materials from a weighted pool**, rather than always regenerating as their original type. This prevents camping of high-value blocks and creates a dynamic mining experience.
+
+### Check if Randomized Regeneration is Enabled
+
+```java
+boolean isEnabled = api.isRandomizedRegenerationEnabled("mining_area");
+if (isEnabled) {
+    System.out.println("Mining area uses randomized regeneration!");
+}
+```
+
+### Enable/Disable Randomized Regeneration
+
+```java
+// Enable randomized regeneration for a region
+boolean success = api.setRandomizedRegeneration("mining_area", true);
+if (success) {
+    System.out.println("Randomized regeneration enabled!");
+}
+
+// Disable it
+api.setRandomizedRegeneration("mining_area", false);
+```
+
+### Add Blocks to Random Pool
+
+```java
+import org.bukkit.Material;
+
+// Add common blocks with high weights
+api.addRandomBlock("mining_area", Material.STONE, 60.0);
+api.addRandomBlock("mining_area", Material.COBBLESTONE, 20.0);
+
+// Add rare ores with low weights
+api.addRandomBlock("mining_area", Material.DIAMOND_ORE, 2.0);
+api.addRandomBlock("mining_area", Material.EMERALD_ORE, 1.0);
+```
+
+### Get Random Block Pool
+
+```java
+import com.blockrevive.model.WeightedBlockPool;
+
+Optional<WeightedBlockPool> pool = api.getRandomBlockPool("mining_area");
+pool.ifPresent(p -> {
+    System.out.println("Pool has " + p.size() + " block types");
+    System.out.println("Total weight: " + p.getTotalWeight());
+    
+    // Get probability for a specific material
+    double diamondChance = p.getPercentage(Material.DIAMOND_ORE);
+    System.out.println("Diamond chance: " + diamondChance + "%");
+});
+```
+
+### Get Random Block from Pool
+
+```java
+Optional<Material> randomBlock = api.getRandomBlockFromPool("mining_area");
+randomBlock.ifPresent(material -> {
+    System.out.println("Selected random material: " + material.name());
+});
+```
+
+### Example: Dynamic Mining Region
+
+```java
+public void setupDynamicMine(String regionName) {
+    BlockReviveAPI api = BlockReviveAPI.getInstance();
+    
+    // Enable randomized regeneration
+    api.setRandomizedRegeneration(regionName, true);
+    
+    // Create a balanced mining pool
+    api.addRandomBlock(regionName, Material.STONE, 50.0);       // 50% chance
+    api.addRandomBlock(regionName, Material.COAL_ORE, 20.0);    // 20% chance
+    api.addRandomBlock(regionName, Material.IRON_ORE, 15.0);    // 15% chance
+    api.addRandomBlock(regionName, Material.COPPER_ORE, 8.0);   // 8% chance
+    api.addRandomBlock(regionName, Material.GOLD_ORE, 5.0);     // 5% chance
+    api.addRandomBlock(regionName, Material.DIAMOND_ORE, 2.0);  // 2% chance
+    
+    System.out.println("Dynamic mining region '" + regionName + "' configured!");
+}
+```
+
+### Example: VIP Mining Region with Better Odds
+
+```java
+public void setupVIPMine(String regionName) {
+    BlockReviveAPI api = BlockReviveAPI.getInstance();
+    api.setRandomizedRegeneration(regionName, true);
+    
+    // VIP mine has better odds for rare ores
+    api.addRandomBlock(regionName, Material.STONE, 40.0);        // 40% chance
+    api.addRandomBlock(regionName, Material.IRON_ORE, 25.0);     // 25% chance
+    api.addRandomBlock(regionName, Material.GOLD_ORE, 20.0);     // 20% chance
+    api.addRandomBlock(regionName, Material.DIAMOND_ORE, 12.0);  // 12% chance
+    api.addRandomBlock(regionName, Material.EMERALD_ORE, 3.0);   // 3% chance
+    
+    System.out.println("VIP mining region with enhanced odds created!");
+}
+```
+
+### Example: Event Mine with Time-Limited Bonuses
+
+```java
+public void startMiningEvent(String regionName) {
+    BlockReviveAPI api = BlockReviveAPI.getInstance();
+    
+    // Temporarily boost rare ore chances for event
+    api.setRandomizedRegeneration(regionName, true);
+    api.addRandomBlock(regionName, Material.STONE, 30.0);
+    api.addRandomBlock(regionName, Material.DIAMOND_ORE, 35.0);  // Super high!
+    api.addRandomBlock(regionName, Material.EMERALD_ORE, 35.0);  // Super high!
+    
+    Bukkit.broadcastMessage("§6§lMINING EVENT STARTED! Diamond & Emerald chance boosted!");
+    
+    // Schedule event end after 1 hour (72000 ticks)
+    Bukkit.getScheduler().runTaskLater(plugin, () -> {
+        endMiningEvent(regionName);
+    }, 72000L);
+}
+
+public void endMiningEvent(String regionName) {
+    // Restore normal configuration
+    // Load saved configuration and reapply...
+    
+    Bukkit.broadcastMessage("§cMining event ended! Odds returned to normal.");
 }
 ```
 
@@ -902,6 +1037,7 @@ Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
 
 | Version | Changes |
 |---------|---------|
+| 1.2.0 | Added Randomized Block Regeneration API methods |
 | 1.1.0 | Added Rewards System API methods |
 | 1.0.0 | Initial API release |
 
@@ -913,4 +1049,4 @@ BlockRevive API is provided under the same license as the main plugin. Check the
 
 ---
 
-*Last updated for BlockRevive v1.0.6 (API v1.1.0)*
+*Last updated for BlockRevive v1.0.6 (API v1.2.0)*
