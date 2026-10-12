@@ -38,6 +38,11 @@ Grants full administrative access to plugin features. Users with this permission
 - Reset player rewards (`/blockrevive rewards reset <player> <reward|all>`)
 - Reload rewards (`/blockrevive rewards reload`)
 
+> **Security fix in v1.0.8:** both of those subcommands previously had **no permission
+> check at all** — any player on the server could wipe another player's reward data or
+> roll back everyone's progress. They now require `blockrevive.admin`. The rewards GUI
+> itself stays public on `blockrevive.rewards`.
+
 #### `blockrevive.bypass`
 Allows users to interact with blocks in regeneration regions without triggering protection or regeneration. 
 
@@ -52,6 +57,9 @@ Allows users to interact with blocks in regeneration regions without triggering 
 
 #### `blockrevive.rewards`
 Controls access to the rewards GUI. This is the default permission for opening `/blockrevive rewards`.
+
+> **Changed in v1.0.8:** this permission is now actually enforced. Before 1.0.8 the GUI
+> never checked it, so denying it had no effect and every player could open the menu.
 
 **Customization:** You can change this permission in `rewards.yml`:
 ```yaml
@@ -528,4 +536,4 @@ For more help with permissions:
 
 ---
 
-*Last updated for BlockRevive v1.0.6*
+*Last updated for BlockRevive v1.0.8*

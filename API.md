@@ -38,7 +38,7 @@ Add the JitPack repository and BlockRevive dependency to your `pom.xml`:
     <dependency>
         <groupId>com.github.Turretedash7</groupId>
         <artifactId>BlockRevive</artifactId>
-        <version>1.0.6</version>
+        <version>1.0.8</version>
         <scope>provided</scope>
     </dependency>
 </dependencies>
@@ -54,7 +54,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly 'com.github.Turretedash7:BlockRevive:1.0.6'
+    compileOnly 'com.github.Turretedash7:BlockRevive:1.0.8'
 }
 ```
 
@@ -91,7 +91,7 @@ if (api != null) {
 
 ```java
 String version = api.getAPIVersion();
-// Returns: "1.2.0"
+// Returns: "1.3.0"
 ```
 
 ---
@@ -1037,6 +1037,7 @@ Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
 
 | Version | Changes |
 |---------|---------|
+| 1.3.0 | The event API now actually fires. `BlockRegenerationEvent`, `RegionBlockBreakEvent`, `RegionCreateEvent` and `RegionDeleteEvent` were documented from the start but were never called, so any addon listening for them did nothing. All four now fire and all four honour cancellation. `cancelBlockRegeneration()` now restores the original block instead of leaving a permanent placeholder. `getInstance()` returns `null` when BlockRevive is absent instead of throwing, so the documented soft-dependency check works. `getAllRegions()` and `getAllGroups()` return unmodifiable copies rather than the plugin's live internal collections |
 | 1.2.0 | Added Randomized Block Regeneration API methods |
 | 1.1.0 | Added Rewards System API methods |
 | 1.0.0 | Initial API release |
@@ -1049,4 +1050,4 @@ BlockRevive API is provided under the same license as the main plugin. Check the
 
 ---
 
-*Last updated for BlockRevive v1.0.6 (API v1.2.0)*
+*Last updated for BlockRevive v1.0.8 (API v1.3.0)*

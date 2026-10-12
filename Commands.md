@@ -891,4 +891,4 @@ For more information:
 
 ---
 
-*Last updated for BlockRevive v1.0.6*
+*Last updated for BlockRevive v1.0.8*

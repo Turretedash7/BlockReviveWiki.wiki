@@ -151,6 +151,29 @@ Any block mined by the player counts:
 blocks-mined-required: []  # Empty list = all blocks
 ```
 
+### Nexo Custom Blocks
+Use the Nexo block id directly:
+```yaml
+blocks-mined-required:
+  - ruby_ore
+  - tin_ore
+  - custom_stone
+```
+
+You can mix vanilla materials and Nexo ids in the same list:
+```yaml
+blocks-mined-required:
+  - STONE        # vanilla
+  - DIAMOND_ORE  # vanilla
+  - ruby_ore     # Nexo
+```
+
+Matching ignores case, so lowercase Nexo ids and uppercase materials both work.
+
+> **Fixed in v1.0.8:** Nexo ids were documented here from the start, but matching only
+> ever used the vanilla block underneath a Nexo block — so a Nexo ore counted as the
+> stone it sits on, and any tier requiring a Nexo id sat at zero forever. It works now.
+
 ### Specific Vanilla Blocks
 Only certain vanilla blocks count:
 ```yaml
@@ -849,4 +872,4 @@ For more help:
 
 ---
 
-*Last updated for BlockRevive v1.0.6*
+*Last updated for BlockRevive v1.0.8*

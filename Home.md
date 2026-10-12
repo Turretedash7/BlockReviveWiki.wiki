@@ -4,7 +4,7 @@
 
 **A powerful block regeneration plugin with mining rewards for Minecraft servers**
 
-[![Version](https://img.shields.io/badge/version-1.0.6-blue.svg)](https://github.com/Turretedash7/BlockRevive/releases)
+[![Version](https://img.shields.io/badge/version-1.0.8-blue.svg)](https://github.com/Turretedash7/BlockRevive/releases)
 [![Minecraft](https://img.shields.io/badge/minecraft-1.21+-green.svg)](https://www.spigotmc.org/)
 
 </div>
@@ -129,7 +129,60 @@ Your players can now mine in the region, and blocks will automatically regenerat
 
 ---
 
-## 🎁 What's New in v1.0.6
+## 🛡️ What's New in v1.0.8
+
+### Stability Release — Full Codebase Audit
+
+No new features this time. v1.0.8 is the result of auditing the entire codebase, and it
+fixes a security hole, several ways blocks could be left as permanent bedrock, silent
+destruction of item rewards, and a bug that made ordinary chests unusable.
+
+**If you run v1.0.7 or earlier, you should update.**
+
+**Security**
+- Any player could run `/blockrevive rewards reset` and `reload` — no permission was
+  checked at all. Both now require `blockrevive.admin`.
+
+**Blocks stuck as bedrock**
+- `/blockrevive group disable` and `rescan` left blocks permanently as bedrock, and a
+  rescan then saved that bedrock as the region's real content
+- Crops froze mid-growth after a cancel
+- A server crash lost every pending block — the save file was deleted right after reading
+- One error could stop regeneration server-wide until a restart
+
+**Chests no longer lock up**
+- Ordinary chests randomly became unusable and opened the rewards menu. Any double chest
+  holding arrows or barriers in the bottom row was mistaken for the rewards GUI.
+- `blockrevive.rewards` is now actually enforced — denying it previously did nothing
+- New `rewards.enabled` setting switches the whole rewards module off
+
+**Rewards**
+- Item rewards were silently deleted when inventory space ran low
+- Reward data could be wiped by a crash during the autosave, letting everyone re-claim
+  every tier
+- **Nexo custom blocks now count toward rewards.** `blocks-mined-required` accepted Nexo
+  ids in the docs, but matching only ever used the vanilla block underneath, so those
+  tiers never progressed.
+
+**Breaking and protection**
+- Breaks cancelled by protection plugins still paid rewards and still bedrocked the block
+- Installing WorldGuard blocked all non-OP mining, even with no WorldGuard regions
+- Any block placed in a region after scanning became an infinite resource
+
+**Other**
+- Break particles never rendered at all
+- `requiresPermission` in `regions/<name>.yml` was ignored
+- Crops dropped nothing when broken in a region
+- Hologram entities leaked into the world permanently
+- `config.yml` now updates itself on new versions, keeping your settings and backing up
+  the old file
+
+See the [full changelog](https://github.com/Turretedash7/BlockRevive/releases/tag/v1.0.8)
+for the complete list.
+
+---
+
+## 🎁 Mining Rewards System (added in v1.0.6)
 
 ### Brand New Mining Rewards System!
 

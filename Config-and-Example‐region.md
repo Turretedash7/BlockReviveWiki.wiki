@@ -1,7 +1,21 @@
 ## Main Configuration
 
+> **New in v1.0.8 — your settings survive updates.** Dropping in a new jar used to leave
+> `config.yml` untouched, so any setting added by that version existed only internally:
+> you could not see it or change it, and none of the new explanatory comments appeared.
+>
+> BlockRevive now merges the two on startup. New keys and comments arrive, **your existing
+> values are kept**, settings that no longer exist are removed and logged, and your
+> previous file is saved alongside as `config.yml.v<n>.bak`. A `config-version` key records
+> what has been applied so it only runs once. Nothing needs doing by hand.
+
 ```yaml
 # BlockRevive Plugin Configuration
+
+# Tracks which version of this file you have so the plugin can add new settings
+# when you update the jar. Your own values are always kept and the previous file
+# is saved alongside as config.yml.v<n>.bak. Do not edit this by hand.
+config-version: 1
 
 # ============================================================
 # LANGUAGE SETTINGS
@@ -24,12 +38,11 @@ database:
 
   # MySQL settings
   mysql:
-    host: gamessyd21.bisecthosting.com
+    host: localhost
     port: 3306
-    database: s282652_BlockRevive
-    username: u282652_MybZvbodN9
-    password: 'hKtoxHXPPz9PSFwVVPZJT5fo'
-
+    database: blockrevive
+    username: root
+    password: ''
 
 # Time in seconds before a block regenerates back to its original state
 # This is the default time used if no specific time is set for a block type
@@ -73,6 +86,7 @@ block-regeneration-times:
   # Add more blocks as needed
   # STONE: 10
   # COAL_ORE: 20
+
 
 # ============================================================
 # CROP HANDLING SETTINGS
@@ -201,6 +215,17 @@ hologram:
 
   # Whether the text has a shadow
   shadow: true
+
+
+# ============================================================
+# MINING REWARDS
+# ============================================================
+rewards:
+  # Master switch for the mining rewards module.
+  # When false: the rewards GUI will not open, /blockrevive rewards is refused,
+  # mining progress is not tracked and no unlock notifications are sent.
+  # Nothing in rewards.yml is read while this is off.
+  enabled: true
 
 # Enable debug logging (shows detailed information in console)
 # Set to false to disable all debug messages for cleaner logs

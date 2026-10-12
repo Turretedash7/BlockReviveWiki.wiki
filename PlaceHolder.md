@@ -412,5 +412,5 @@ If you have questions about using placeholders in holograms:
 
 ---
 
-*Last Updated: v1.0.5 - PlaceholderAPI Integration*
+*Last updated for BlockRevive v1.0.8*
 
