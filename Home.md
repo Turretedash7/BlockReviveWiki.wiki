@@ -20,6 +20,7 @@ BlockRevive is an advanced regeneration plugin that makes blocks turn to bedrock
 - **⏱️ Automatic Block Regeneration** - Blocks turn to bedrock and regenerate over time
 - **🎯 Region-Based System** - Create unlimited regeneration regions with custom settings
 - **🎁 Mining Rewards** - Progressive reward system with multi-tier challenges
+- **🎲 Randomized Regeneration** - Blocks can come back as random materials from a weighted pool
 - **🔧 Per-Block Timers** - Configure different regeneration times for each block type
 - **🌍 WorldGuard Integration** - Seamless compatibility with WorldGuard regions
 - **📦 Nexo Support** - Full support for custom blocks from Nexo
@@ -179,6 +180,55 @@ destruction of item rewards, and a bug that made ordinary chests unusable.
 
 See the [full changelog](https://github.com/Turretedash7/BlockRevive/releases/tag/v1.0.8)
 for the complete list.
+
+---
+
+## 🎲 Randomized Block Regeneration (added in v1.0.7)
+
+Blocks can regenerate as **a random material from a weighted pool** instead of always
+coming back as what they were. Stops players camping a known diamond block, and makes a
+mine feel different every cycle.
+
+It is **per region** and **off by default**. Configure it in `regions/<region>.yml`:
+
+```yaml
+randomized-regeneration:
+  enabled: true
+
+  block-pool:
+    - material: STONE
+      weight: 50.0
+    - material: COAL_ORE
+      weight: 15.0
+    - material: IRON_ORE
+      weight: 10.0
+    - material: DIAMOND_ORE
+      weight: 1.5
+    - material: EMERALD_ORE
+      weight: 0.5
+```
+
+Weights are relative, not percentages — a weight of `50.0` against a total of `77.0` means
+roughly 65% of the time. Decimals are allowed, so you can make something genuinely rare.
+
+**Important:** the region's cache always keeps the **original** block types. Randomized
+blocks are never written back to it, so `/blockrevive reset <region>` can always put the
+mine back exactly as you built it.
+
+**Setting it up on an existing region:**
+
+1. `/blockrevive pause <region>`
+2. Build or fix the region as you want it stored
+3. `/blockrevive rescan <region>`
+4. Enable `randomized-regeneration` in `regions/<region>.yml`
+5. `/blockrevive reload`
+6. `/blockrevive resume <region>`
+
+That order matters — it makes sure the cache holds the real originals before randomisation
+starts, so a reset later still works.
+
+**Good for:** public mining servers (fair distribution), rank-based mines (different odds
+per rank), event mines, and themed regions.
 
 ---
 

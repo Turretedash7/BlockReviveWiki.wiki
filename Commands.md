@@ -9,6 +9,7 @@ BlockRevive provides a comprehensive set of commands for managing regeneration r
 - [Selection & Region Creation](#selection--region-creation)
 - [Region Management](#region-management)
 - [Region Configuration](#region-configuration)
+- [Reset Region to Original Blocks](#reset-region-to-original-blocks)
 - [Rewards System](#rewards-system)
 - [Schematic Commands](#schematic-commands)
 - [System Commands](#system-commands)
@@ -395,6 +396,36 @@ Commands for configuring region settings.
 ```
 /blockrevive resume iron_mine
 ```
+
+---
+
+### Reset Region to Original Blocks
+
+```
+/blockrevive reset <regionName>
+```
+
+**Description:** Restore every block in a region to the original type stored in its cache
+
+**Permission:** `blockrevive.admin`
+
+**Aliases:** `/blockrevive restore`
+
+**Effect:**
+- Cancels any blocks currently regenerating in the region
+- Rebuilds the whole region from the cached originals
+- Works on a live region - no need to pause first
+- Shows progress as it goes on large regions
+- Warns you if randomized regeneration is still enabled
+
+**Example:**
+```
+/blockrevive reset diamond_mine
+```
+
+**When you need it:** after experimenting with
+[randomized regeneration](Home#-randomized-block-regeneration-added-in-v107), or to undo
+player mining and put a mine back exactly as you built it.
 
 ---
 
